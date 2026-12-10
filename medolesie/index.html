@@ -5,12 +5,12 @@
 *{box-sizing:border-box}body{margin:0;background:#e8e1cd;color:#302d24;font-family:Georgia,serif}header{min-height:54px;padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f3e7;border-bottom:1px solid #b9ad91}h1{font-size:23px;margin:0;margin-right:auto}button,input{font:14px system-ui;padding:7px 10px;background:#fffdf6;border:1px solid #b9ad91;border-radius:4px;color:#332f25}button{cursor:pointer}button:hover{background:#e8e3d4}#map{width:100%;height:calc(100dvh - 60px);min-height:300px;background:#c9c0a9}.leaflet-container{font-family:Georgia,serif}.legend{background:#f9f4e3ed;padding:8px 11px;border:1px solid #9a8b71;line-height:1.55;border-radius:4px;font-size:12px}.legend b{font-size:13px}.symbol{display:inline-block;width:10px;height:10px;border:1px solid #776951;margin-right:5px;vertical-align:middle}#status{font-size:12px;font-family:system-ui;color:#625744}#fallback{padding:24px;display:none}.leaflet-popup-content{font-family:system-ui}.leaflet-control-layers{font-family:system-ui;font-size:13px}.maptext{paint-order:stroke fill;stroke:#e7dfc2;stroke-linejoin:round;stroke-width:2.2px;fill:#332b20;font-family:Georgia,"Times New Roman",serif;text-anchor:middle}.watertext{fill:#234f65;stroke:#e5e3c9;font-style:italic}.regiontext{font-size:18px;font-weight:bold;letter-spacing:.4px;stroke-width:3px}.darktext{fill:#f1dfb3;stroke:#243b30;stroke-width:3px}.citytext{font-weight:bold;font-size:16px;stroke-width:3px}.minorlabel{font-size:10px}.direction{font-size:16px;font-weight:bold;fill:#4c819a;stroke:#e4e6d3}.routesign{font-size:17px;font-weight:bold;fill:#56432d;stroke-width:3px}
 @page{size:A3 landscape;margin:8mm}@media print{header,.leaflet-control-container,#fallback{display:none!important}body{background:white}#map{height:270mm!important;width:100%!important;min-height:0} .leaflet-container{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head>
-<body><header><h1>Медолесье</h1><input id="query" type="search" placeholder="Найти место" list="names"><datalist id="names"></datalist><button id="find">Найти</button><button id="fit">Вся карта</button><button id="print">Печать</button><span id="status">Карта · 04</span></header>
+<body><header><h1>Медолесье</h1><input id="query" type="search" placeholder="Найти место" list="names"><datalist id="names"></datalist><button id="find">Найти</button><button id="fit">Вся карта</button><button id="print">Печать</button><span id="status">Карта · 05</span></header>
 <div id="map"></div><div id="fallback">Не загрузилась карта. Проверьте доступ к unpkg.com и обновите страницу.</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="map-data.js?v=02"></script><script src="relief-data.js?v=03"></script><script src="hydro-data.js?v=04"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="map-data.js?v=02"></script><script src="relief-data.js?v=03"></script><script src="hydro-data.js?v=04"></script><script src="road-data.js?v=05"></script>
 <script>
 (function(){
-if(!window.L||!window.MEDOLESE||!window.MEDOLESE_RELIEF||!window.MEDOLESE_HYDRO){document.getElementById('fallback').style.display='block';document.getElementById('map').style.display='none';return;}
+if(!window.L||!window.MEDOLESE||!window.MEDOLESE_RELIEF||!window.MEDOLESE_HYDRO||!window.MEDOLESE_ROADS){document.getElementById('fallback').style.display='block';document.getElementById('map').style.display='none';return;}
 const D=window.MEDOLESE,W=1200,H=900,NS='http://www.w3.org/2000/svg',pos=p=>[H-p[1],p[0]],bounds=[[0,0],[H,W]];
 const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:4,zoomSnap:.25,zoomDelta:.5,maxBounds:[[-160,-160],[1060,1360]],attributionControl:false});
 map.fitBounds(bounds,{padding:[10,10]});
@@ -157,8 +157,49 @@ for(const [id,x,y,arrow,ids] of [[3086,256.1,311.6,'←',null],[3088,697.9,353,'
  const q=ids?streamAnchor(x,y-8,ids):waterAnchor(x,y-10);
  const t=E('text',{x:q[0],y:q[1],'data-source-arrow':id,'text-anchor':'middle','dominant-baseline':'central','font-family':'Arial, sans-serif','font-size':ids?10:17,'font-weight':'bold',fill:'#f2f4dc',stroke:'#355e70','stroke-width':ids?1.1:1.55,'stroke-linejoin':'round','paint-order':'stroke fill'},hydro.s);t.textContent=arrow;
 }
-/* Roads: a broad imperial route and a network of narrow woodland roads. */
-for(let i=0;i<D.roads.length;i++){let d=smooth(D.roads[i]),w=i===0?4:i<3?2.7:1.65;path(road.s,d,{fill:'none',stroke:'#e6d8b0','stroke-width':w+2.3,'stroke-linecap':'round',opacity:.95});path(road.s,d,{fill:'none',stroke:i===0?'#947049':'#9a8058','stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.94,...(i>2?{'stroke-dasharray':'3.8 2.2'}:{})})}
+/* Roads: source brush trajectories, preserving final foreground/background visibility. */
+const RD=window.MEDOLESE_ROADS, roadDefs=E('defs',{},road.s);
+const waterMapD=HY.water.map(rings=>polyD(rings.map(r=>r.map(([x,y])=>[x*hs,y*hs])))).join(' ');
+const landClip=E('clipPath',{id:'roads-land',clipPathUnits:'userSpaceOnUse'},roadDefs);
+path(landClip,'M0 0H1200V900H0Z '+waterMapD,{'clip-rule':'evenodd','fill-rule':'evenodd'});
+const waterClip=E('clipPath',{id:'roads-water',clipPathUnits:'userSpaceOnUse'},roadDefs);
+path(waterClip,waterMapD,{'clip-rule':'evenodd','fill-rule':'evenodd'});
+const overLand=E('g',{'clip-path':'url(#roads-land)'},road.s);
+const underWater=E('g',{'clip-path':'url(#roads-water)'},road.s);
+// Older stroke 77 is mostly covered by main road 112–115; not an independent route.
+// Stroke 650 is the visible old road. Highlights 657–664 are not independent routes.
+for(const st of [...RD.paths].sort((a,b)=>a.radius-b.radius||a.id-b.id)){
+ if(st.id===77)continue;
+ const old=st.id===650, w=st.radius*2*unit, parent=st.bg?underWater:overLand,d=lineD(st.points);
+ const g=E('g',{'data-road-source':st.id,'data-road-class':old?'old':st.radius>=12?'main':st.radius>=8?'local':'trail'},parent);
+ const dark=old?'#817a65':st.radius>=12?'#8f6840':st.radius>=8?'#96794b':'#8c7750';
+ path(g,d,{fill:'none',stroke:'#e8d8ae','stroke-width':w+(old ? .8 : st.radius>=12?1.5:.65),'stroke-linecap':'round','stroke-linejoin':'round',opacity:.88});
+ path(g,d,{fill:'none',stroke:dark,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',opacity:old ? .7 : .94,...(old?{'stroke-dasharray':'3 2'}:{})});
+ if(st.radius>=12&&!old)path(g,d,{fill:'none',stroke:'#e5c992','stroke-width':.55,'stroke-linejoin':'round','stroke-linecap':'round',opacity:.85});
+}
+// Original bridge locations. No inferred bridges.
+for(const b of RD.bridges){
+ const g=E('g',{'data-bridge-source':b.id,transform:'translate('+b.x+' '+b.y+') rotate('+b.angle+') scale('+b.scale+')'},road.s);
+ if(b.kind==='broken'){
+  path(g,'M-13 -4H-3L-1 -1L-4 4H-13ZM13 -4H4L1 0L4 4H13Z',{fill:'#b1a38b',stroke:'#514b3c','stroke-width':1.1,'stroke-linejoin':'round'});
+  path(g,'M-12 -2H-4M-12 2H-5M5 -2H12M5 2H12',{fill:'none',stroke:'#dfd3b6','stroke-width':.8});
+ }else{
+  E('rect',{x:-14,y:-3.7,width:28,height:7.4,rx:.7,fill:'#b9ad97',stroke:'#564c39','stroke-width':1.2},g);
+  path(g,'M-13 -2.2H13M-13 2.2H13M-9 -2v4m4-4v4m5-4v4m5-4v4m4-4v4',{fill:'none',stroke:'#77684f','stroke-width':.65});
+  path(g,'M-14 -4H14M-14 4H14',{fill:'none',stroke:'#f2e5c4','stroke-width':.7});
+ }
+}
+for(const q of RD.directions){
+ const {x,y,edge}=q;
+ const g=E('g',{'data-direction-source':q.id,'data-direction-route':q.route,transform:'translate('+x+' '+y+')'},road.s);
+ const angles={east:0,south:90,west:180,north:-90};
+ const arrow=E('g',{transform:'rotate('+angles[edge]+')'},g);
+ path(arrow,'M-26 0H-3M-12 -5L-3 0L-12 5',{fill:'none',stroke:'#f3e7c7','stroke-width':4.8,'stroke-linecap':'round','stroke-linejoin':'round'});
+ path(arrow,'M-26 0H-3M-12 -5L-3 0L-12 5',{fill:'none',stroke:'#63492f','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'});
+ const tx=edge==='west'?31:edge==='east'?-31:16, ty=edge==='north'?20:edge==='south'?-19:-10;
+ const anchor=edge==='east'?'end':'start';
+ const t=E('text',{x:tx,y:ty,class:'maptext routesign','dominant-baseline':'middle',style:'text-anchor:'+anchor},g);t.textContent=q.text;
+}
 /* Settlement symbols with independent geographical coordinates. */
 const sd=E('defs',{},sites.s);
 function house(g,x,y,w,h){E('rect',{x:x-w/2,y:y-h,width:w,height:h,fill:'#d5b68b',stroke:'#634d39','stroke-width':.75},g);path(g,'M'+(x-w*.65)+' '+(y-h)+'L'+x+' '+(y-h-w*.55)+'L'+(x+w*.65)+' '+(y-h)+'Z',{fill:'#935d42',stroke:'#634d39','stroke-width':.75});E('rect',{x:x-1.2,y:y-3,width:2.4,height:3,fill:'#66503a'},g)}
@@ -177,10 +218,12 @@ else if(kind==='apiary'){E('rect',{x:-3.3,y:-3.3,width:6.6,height:6.6,fill:'#b49
 else if(kind==='bridge'){path(g,'M-5 -3L5 3M-5 -1L4 5M-4 -4L-5 -1M5 3L4 5',{fill:'none',stroke:'#604f3a','stroke-width':1.2});}
 else{circle(g,0,0,2.4,{fill:'#716148',stroke:'#e8dcb9','stroke-width':.7})}}
 const labels=[],seen=new Set();for(let line of D.labels.split('\n')){let ix=line.indexOf('|');if(ix<0)continue;let p=line.slice(0,ix).split(',').map(Number),name=line.slice(ix+1).replace(/\s+/g,' ').trim();if(!name||!p.every(Number.isFinite))continue;let key=Math.round(p[0]/3)+':'+Math.round(p[1]/3)+':'+name;if(seen.has(key))continue;seen.add(key);labels.push({p,name})}
+for(const e of labels){const q=RD.directions.find(q=>e.name.replace(/[←→↓↑]/g,'').trim()===q.text);if(q)e.p=[q.x,q.y]}
 const names=document.getElementById('names');
 for(const {p,name} of labels){
 let [x,y]=p,city=/^г\. |крепость/.test(name),region=/^(Тёмный-тёмный лес|Медолесский бор|Неральские горы)$/.test(name),water=/^(р\.|оз\.|руч\.)/.test(name),arrow=/^[←→↓↑]$/.test(name),route=/^(На |← На|↑ На)|тракт/.test(name),dark=anomalyR(x,y)<A.radius-5;
 if(arrow)continue; // water arrows now belong to hydrology
+if(RD.directions.some(q=>name.replace(/[←→↓↑]/g,'').trim()===q.text))continue; // directions in road layer
 let main=city||region||route||/^р\./.test(name)||name==='51'||name==='Рыжий лес';
 let cls='maptext '+(city?'citytext':region?'regiontext':route?'routesign':water?'watertext minorlabel':arrow?'direction':'minorlabel')+(dark&&!water&&!arrow?' darktext':'');
 let tx=x,ty=y;if(name==='51'){tx=C[0];ty=C[1]+18;}if(name==='Рыжий лес'){tx=C[0];ty=C[1]-22;}
@@ -189,10 +232,10 @@ let t=E('text',{x:tx,y:ty,class:cls,'dominant-baseline':'middle',...(name==='Н�
 t.textContent=name;
 if(!arrow&&!route&&!city&&!water&&!region&&name!=='51'&&name!=='Рыжий лес'){
 let kind=/пасека/i.test(name)?'apiary':/рудни[кг]/i.test(name)?'mine':/пещ|норы/i.test(name)?'cave':/руины|некрополь|дольмен/i.test(name)?'ruins':/кладбище/i.test(name)?'grave':/мост/i.test(name)?'bridge':null;
-if(kind)feature(x,y-10,kind);}
+if(kind&&kind!=='bridge')feature(x,y-10,kind);}
 if(!arrow){let o=document.createElement('option');o.value=name;names.appendChild(o)}
 }
-const legend=L.control({position:'bottomright'});legend.onAdd=()=>{let div=L.DomUtil.create('div','legend');div.innerHTML='<b>Условные обозначения</b><br><span class="symbol" style="background:#74905b"></span>Лес<br><span class="symbol" style="background:#dacc9c"></span>Лесостепь<br><span class="symbol" style="background:#3c5241"></span>Тёмный-тёмный лес<br><span class="symbol" style="background:#a88b65"></span>Рыжий лес<br><span class="symbol" style="background:#77a7bc"></span>Реки и озёра<br><span class="symbol" style="background:#716048"></span>Болота<br>┄ Дорога';return div};legend.addTo(map);
+const legend=L.control({position:'bottomright'});legend.onAdd=()=>{let div=L.DomUtil.create('div','legend');div.innerHTML='<b>Условные обозначения</b><br><span class="symbol" style="background:#74905b"></span>Лес<br><span class="symbol" style="background:#dacc9c"></span>Лесостепь<br><span class="symbol" style="background:#3c5241"></span>Тёмный-тёмный лес<br><span class="symbol" style="background:#a88b65"></span>Рыжий лес<br><span class="symbol" style="background:#77a7bc"></span>Реки и озёра<br><span class="symbol" style="background:#716048"></span>Болота<br>━ Тракт / большая дорога<br>─ Местная дорога<br>· Тропа<br>┄ Старая дорога';return div};legend.addTo(map);
 L.control.layers(null,{'Рельеф':relief.o,'Леса и растительность':wood.o,'Реки, озёра и болота':hydro.o,'Дороги':road.o,'Населённые пункты и объекты':sites.o,'Основные названия':major.o,'Мелкие названия':minor.o},{collapsed:true}).addTo(map);
 document.getElementById('fit').onclick=()=>map.fitBounds(bounds,{padding:[10,10]});
 document.getElementById('find').onclick=()=>{let q=document.getElementById('query').value.toLowerCase().trim();if(!q)return;let e=labels.find(o=>o.name.toLowerCase()===q)||labels.find(o=>o.name.toLowerCase().includes(q));if(e){if(!map.hasLayer(minor.o))minor.o.addTo(map);map.setView(pos(e.p),1.25);L.popup().setLatLng(pos(e.p)).setContent(document.createTextNode(e.name)).openOn(map)}};
