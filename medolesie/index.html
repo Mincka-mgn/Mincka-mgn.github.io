@@ -5,18 +5,18 @@
 *{box-sizing:border-box}body{margin:0;background:#e8e1cd;color:#302d24;font-family:Georgia,serif}header{min-height:54px;padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f3e7;border-bottom:1px solid #b9ad91}h1{font-size:23px;margin:0;margin-right:auto}button,input{font:14px system-ui;padding:7px 10px;background:#fffdf6;border:1px solid #b9ad91;border-radius:4px;color:#332f25}button{cursor:pointer}button:hover{background:#e8e3d4}#map{width:100%;height:calc(100dvh - 60px);min-height:300px;background:#c9c0a9}.leaflet-container{font-family:Georgia,serif}.legend{background:#f9f4e3ed;padding:8px 11px;border:1px solid #9a8b71;line-height:1.55;border-radius:4px;font-size:12px}.legend b{font-size:13px}.symbol{display:inline-block;width:10px;height:10px;border:1px solid #776951;margin-right:5px;vertical-align:middle}#status{font-size:12px;font-family:system-ui;color:#625744}#fallback{padding:24px;display:none}.leaflet-popup-content{font-family:system-ui}.leaflet-control-layers{font-family:system-ui;font-size:13px}.maptext{paint-order:stroke fill;stroke:#e7dfc2;stroke-linejoin:round;stroke-width:2.2px;fill:#332b20;font-family:Georgia,"Times New Roman",serif;text-anchor:middle}.watertext{fill:#234f65;stroke:#e5e3c9;font-style:italic}.regiontext{font-size:18px;font-weight:bold;letter-spacing:.4px;stroke-width:3px}.darktext{fill:#f1dfb3;stroke:#243b30;stroke-width:3px}.citytext{font-weight:bold;font-size:16px;stroke-width:3px}.minorlabel{font-size:10px}.direction{font-size:16px;font-weight:bold;fill:#4c819a;stroke:#e4e6d3}.routesign{font-size:17px;font-weight:bold;fill:#56432d;stroke-width:3px}
 @page{size:A3 landscape;margin:8mm}@media print{header,.leaflet-control-container,#fallback{display:none!important}body{background:white}#map{height:270mm!important;width:100%!important;min-height:0} .leaflet-container{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head>
-<body><header><h1>Медолесье</h1><input id="query" type="search" placeholder="Найти место" list="names"><datalist id="names"></datalist><button id="find">Найти</button><button id="fit">Вся карта</button><button id="print">Печать</button><span id="status">Карта · 02</span></header>
+<body><header><h1>Медолесье</h1><input id="query" type="search" placeholder="Найти место" list="names"><datalist id="names"></datalist><button id="find">Найти</button><button id="fit">Вся карта</button><button id="print">Печать</button><span id="status">Карта · 03</span></header>
 <div id="map"></div><div id="fallback">Не загрузилась карта. Проверьте доступ к unpkg.com и обновите страницу.</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="map-data.js?v=02"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="map-data.js?v=02"></script><script src="relief-data.js?v=03"></script>
 <script>
 (function(){
-if(!window.L||!window.MEDOLESE){document.getElementById('fallback').style.display='block';document.getElementById('map').style.display='none';return;}
+if(!window.L||!window.MEDOLESE||!window.MEDOLESE_RELIEF){document.getElementById('fallback').style.display='block';document.getElementById('map').style.display='none';return;}
 const D=window.MEDOLESE,W=1200,H=900,NS='http://www.w3.org/2000/svg',pos=p=>[H-p[1],p[0]],bounds=[[0,0],[H,W]];
 const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:4,zoomSnap:.25,zoomDelta:.5,maxBounds:[[-160,-160],[1060,1360]],attributionControl:false});
 map.fitBounds(bounds,{padding:[10,10]});
 function E(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.appendChild(e);return e}
 function svgLayer(name,z){const pane=map.createPane(name);pane.style.zIndex=z;pane.style.pointerEvents='none';const s=E('svg',{viewBox:'0 0 1200 900',preserveAspectRatio:'none',overflow:'hidden',xmlns:NS});const o=L.svgOverlay(s,bounds,{pane:name,interactive:false});o.addTo(map);return {s,o}}
-const base=svgLayer('ground',250),relief=svgLayer('relief',260),wood=svgLayer('wood',270),hydro=svgLayer('hydro',280),road=svgLayer('roads',290),sites=svgLayer('sites',300),major=svgLayer('major',310),minor=svgLayer('minor',320);
+const base=svgLayer('ground',250),relief=svgLayer('relief',275),wood=svgLayer('wood',270),hydro=svgLayer('hydro',280),road=svgLayer('roads',290),sites=svgLayer('sites',300),major=svgLayer('major',310),minor=svgLayer('minor',320);
 const A=D.anomaly,C=A.center;const fmt=x=>Math.round(x*10)/10;
 function hash(x,y,k=0){let a=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(k|0,1442695041)+D.forestSeed)|0;a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967296}
 function smooth(pts,close=false){if(!pts.length)return '';let s='M'+pts[0].map(fmt).join(' ');for(let i=0;i<pts.length-1;i++){let p=pts[Math.max(0,i-1)],a=pts[i],b=pts[i+1],q=pts[Math.min(pts.length-1,i+2)];s+=' C'+[a[0]+(b[0]-p[0])/6,a[1]+(b[1]-p[1])/6,b[0]-(q[0]-a[0])/6,b[1]-(q[1]-a[1])/6,b[0],b[1]].map(fmt).join(' ')}return s+(close?'Z':'')}
@@ -42,17 +42,38 @@ for(let y=10;y<H;y+=35)for(let x=10;x<W;x+=35){let v=hash(x,y,18);if(v>.24)ellip
 ellipse(base.s,D.steppe.center[0],D.steppe.center[1],D.steppe.rx*1.35,D.steppe.ry*1.35,{fill:'url(#steppeWash)'});
 for(const [x,y,a,b] of D.clearings)ellipse(base.s,x,y,a*1.65,b*1.6,{fill:'url(#gladeWash)'});
 for(const [x,y,a,b] of D.swamps){ellipse(base.s,x,y,a,b,{fill:'#9caa85',stroke:'#7c916c','stroke-width':.8,'stroke-dasharray':'2 4'});for(let i=0;i<25;i++){let t=hash(x+i,y,44)*Math.PI*2,rr=Math.sqrt(hash(x+i,y,45)),u=x+Math.cos(t)*a*rr,v=y+Math.sin(t)*b*rr;path(base.s,'M'+u+' '+v+'q3 -2 6 0m-3 0v-3m-2 2l-1 -2',{fill:'none',stroke:'#657c69','stroke-width':.7,opacity:.8})}}
-/* Relief: shaded ridges and short contour hachures. No snow on forested summits. */
-for(const [kind,lines] of [['hill',D.hills],['mount',D.ridges]])for(let k=0;k<lines.length;k++){
-const pts=lines[k], d=smooth(pts),m=kind==='mount';
-for(const [width,col,opacity] of (m?[[75,'#9b9b79',.24],[50,'#8e9770',.32],[26,'#aaa184',.56],[12,'#b9ae8b',.5]]:[[39,'#a5a07c',.20],[24,'#aaa080',.30],[11,'#b8aa87',.47]]))
-path(relief.s,d,{fill:'none',stroke:col,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity});
-for(let i=0;i<pts.length;i++){const [x,y]=pts[i],prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)],ang=Math.atan2(next[1]-prev[1],next[0]-prev[0]),r=(m?14:7)+hash(x,y,80)*(m?10:4);
-const g=E('g',{transform:'translate('+x+' '+y+') rotate('+fmt(ang*180/Math.PI+90)+')'},relief.s);
-path(g,'M'+(-r*1.1)+' 0 Q'+(-r*.25)+' '+(-r*.65)+' 0 '+(-r)+' Q'+(r*.55)+' '+(-r*.35)+' '+r*1.2+' 0',{fill:'#a2a082',stroke:'#817e60','stroke-width':.8,opacity:.8});
-path(g,'M0 '+(-r)+' Q'+(r*.25)+' '+(-r*.25)+' '+(r*.1)+' '+(r*.6)+' L'+(r*1.2)+' 0Z',{fill:'#85886c',opacity:.65});
-for(let j=1;j<=3;j++){const v=j*r/4;path(g,'M'+(-r*.9)+' '+v+' Q0 '+(v-r*.18)+' '+(r*.85)+' '+v,{fill:'none',stroke:'#82846a','stroke-width':.65,opacity:.65})}
-}}
+/* Relief: exact stamp positions from Inkarnate; custom vector symbols, not physical elevations.
+   The old D.ridges remain in the forest density logic until stage 5; no old ridge is drawn. */
+const R=window.MEDOLESE_RELIEF, unit=75/512;
+const mountainIDs=[6626833,6626861,6626862,6626863,6626864,6626865,6626866,6626867,6632201];
+function drawRelief(row){
+  const [id,stamp,x,y,si,z]=row, m=mountainIDs.includes(stamp);
+  const k=R.scaleTable[si], variant=m?mountainIDs.indexOf(stamp):stamp-6632363;
+  const named=id===491, large=m?(variant===8?1.12:1):1;
+  const g=E('g',{'data-source-id':id,'data-stamp-id':stamp,'data-source-x':x,'data-source-y':y,'data-source-z':z,transform:'translate('+(x*unit)+' '+(y*unit)+') scale('+k*large+')'},relief.s);
+  if(m){
+    const a=variant%3, b=(variant+1)%3, peak=-15-a*2, shoulder=-7-b*1.7;
+    path(g,'M-23 10 Q-18 2 -12 '+shoulder+' L-6 -6 L2 '+peak+' L8 -7 L13 -11 L23 10 Q9 12 -23 10Z',{fill:'#a2a082',opacity:.88,stroke:'#716c51','stroke-width':.85,'stroke-linejoin':'round'});
+    path(g,'M2 '+peak+' L8 -7 L13 -11 L23 10 L7 10 L4 1Z',{fill:'#747c5d',opacity:.83});
+    path(g,'M-23 10 Q-15 0 -12 '+shoulder+' L-6 -6 L2 '+peak+' L4 1 L7 10 M13 -11 L14 0 L23 10',{fill:'none',stroke:'#6f6c52','stroke-width':.95,'stroke-linejoin':'round'});
+    path(g,'M-19 7 Q-13 3 -10 -3 M-11 8 Q-6 2 -3 -5 M9 8 L6 3 M17 8 L14 3',{fill:'none',stroke:'#e0d4ae','stroke-width':.7,opacity:.8});
+    // small green hachures on slopes (not snow caps)
+    path(g,'M-17 8l2 -3m4 3l2 -3m23 3l-1 -3m5 4l-1 -3',{fill:'none',stroke:'#526d48','stroke-width':1.2,opacity:.85});
+  }else{
+    const h=7+(variant%4)*1.5, w=15+(variant%3)*1.5;
+    const c=named?'#b9a67d':'#aa9c73', shade=named?'#907954':'#858565';
+    path(g,'M'+(-w)+' 5 Q'+(-w*.54)+' '+(-h*.2)+' '+(-w*.22)+' '+(-h*.66)+' Q2 '+(-h*1.35)+' '+(w*.52)+' '+(-h*.12)+' L'+w+' 5 Q0 8 '+(-w)+' 5Z',{fill:c,stroke:'#847452','stroke-width':named?1:.6,opacity:named?1:.82});
+    path(g,'M'+(-w*.22)+' '+(-h*.66)+' Q2 '+(-h*1.35)+' '+(w*.52)+' '+(-h*.12)+' L'+w+' 5 Q'+(w*.12)+' 3 '+(-w*.22)+' '+(-h*.66)+'Z',{fill:shade,opacity:.6});
+    path(g,'M'+(-w*.88)+' 4 Q'+(-w*.45)+' '+(-h*.34)+' 0 '+(-h*.82)+' M'+(-w*.5)+' 5 Q'+(-w*.18)+' 1 '+(w*.12)+' '+(-h*.46),{fill:'none',stroke:'#e0cba0','stroke-width':.7,opacity:.9});
+  }
+}
+for(const row of [...R.rows].sort((a,b)=>a[5]-b[5]||a[3]-b[3]||a[0]-b[0]))drawRelief(row);
+// Two distinct original terrain markers (volcano and rock field), independently anchored.
+for(const [id,x,y,k] of [[497,5014,1836,1.0006848335904255],[5222,7079,2083,.6]]){
+ const g=E('g',{'data-source-id':id,'data-stamp-id':29263,transform:'translate('+(x*unit)+' '+(y*unit)+') scale('+k+')'},relief.s);
+ path(g,'M-9 5 L-5 -7 L4 -7 L9 5 Z',{fill:'#514a3a',stroke:'#e1d0a6','stroke-width':1});
+ path(g,'M-5 -7 L-2 -3 L2 -3 L4 -7',{fill:'none',stroke:'#bd9c71','stroke-width':.9});
+}
 /* Tree symbols are vector geometry. Placement is stable per cell, never regenerated by AI. */
 const wd=E('defs',{},wood.s);
 function treeSymbol(id,kind,fill,shade,line){let g=E('g',{id},wd);
