@@ -5,19 +5,19 @@
 *{box-sizing:border-box}body{margin:0;background:#e8e1cd;color:#302d24;font-family:Georgia,serif}header{min-height:54px;padding:8px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f3e7;border-bottom:1px solid #b9ad91}h1{font-size:23px;margin:0;margin-right:auto}button,input{font:14px system-ui;padding:7px 10px;background:#fffdf6;border:1px solid #b9ad91;border-radius:4px;color:#332f25}button{cursor:pointer}button:hover{background:#e8e3d4}#map{width:100%;height:calc(100dvh - 60px);min-height:300px;background:#c9c0a9}.leaflet-container{font-family:Georgia,serif}.legend{background:#f9f4e3ed;padding:8px 11px;border:1px solid #9a8b71;line-height:1.55;border-radius:4px;font-size:12px}.legend b{font-size:13px}.symbol{display:inline-block;width:10px;height:10px;border:1px solid #776951;margin-right:5px;vertical-align:middle}#status{font-size:12px;font-family:system-ui;color:#625744}#fallback{padding:24px;display:none}.leaflet-popup-content{font-family:system-ui}.leaflet-control-layers{font-family:system-ui;font-size:13px}.maptext{paint-order:stroke fill;stroke:#e7dfc2;stroke-linejoin:round;stroke-width:2.2px;fill:#332b20;font-family:Georgia,"Times New Roman",serif;text-anchor:middle}.watertext{fill:#234f65;stroke:#e5e3c9;font-style:italic}.regiontext{font-size:18px;font-weight:bold;letter-spacing:.4px;stroke-width:3px}.darktext{fill:#f1dfb3;stroke:#243b30;stroke-width:3px}.citytext{font-weight:bold;font-size:16px;stroke-width:3px}.minorlabel{font-size:10px}.direction{font-size:16px;font-weight:bold;fill:#4c819a;stroke:#e4e6d3}.routesign{font-size:17px;font-weight:bold;fill:#56432d;stroke-width:3px}
 @page{size:A3 landscape;margin:8mm}@media print{header,.leaflet-control-container,#fallback{display:none!important}body{background:white}#map{height:270mm!important;width:100%!important;min-height:0} .leaflet-container{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head>
-<body><header><h1>Медолесье</h1><input id="query" type="search" placeholder="Найти место" list="names"><datalist id="names"></datalist><button id="find">Найти</button><button id="fit">Вся карта</button><button id="print">Печать</button><span id="status">Карта · 05</span></header>
+<body><header><h1>Медолесье</h1><input id="query" type="search" placeholder="Найти место" list="names"><datalist id="names"></datalist><button id="find">Найти</button><button id="fit">Вся карта</button><button id="print">Печать</button><span id="status">Карта · 06</span></header>
 <div id="map"></div><div id="fallback">Не загрузилась карта. Проверьте доступ к unpkg.com и обновите страницу.</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="map-data.js?v=02"></script><script src="relief-data.js?v=03"></script><script src="hydro-data.js?v=04"></script><script src="road-data.js?v=05"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="map-data.js?v=02"></script><script src="relief-data.js?v=03"></script><script src="hydro-data.js?v=04"></script><script src="road-data.js?v=05"></script><script src="vegetation-data.js?v=06"></script>
 <script>
 (function(){
-if(!window.L||!window.MEDOLESE||!window.MEDOLESE_RELIEF||!window.MEDOLESE_HYDRO||!window.MEDOLESE_ROADS){document.getElementById('fallback').style.display='block';document.getElementById('map').style.display='none';return;}
+if(!window.L||!window.MEDOLESE||!window.MEDOLESE_RELIEF||!window.MEDOLESE_HYDRO||!window.MEDOLESE_ROADS||!window.MEDOLESE_VEGETATION){document.getElementById('fallback').style.display='block';document.getElementById('map').style.display='none';return;}
 const D=window.MEDOLESE,W=1200,H=900,NS='http://www.w3.org/2000/svg',pos=p=>[H-p[1],p[0]],bounds=[[0,0],[H,W]];
 const map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:4,zoomSnap:.25,zoomDelta:.5,maxBounds:[[-160,-160],[1060,1360]],attributionControl:false});
 map.fitBounds(bounds,{padding:[10,10]});
 function E(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.appendChild(e);return e}
 function svgLayer(name,z){const pane=map.createPane(name);pane.style.zIndex=z;pane.style.pointerEvents='none';const s=E('svg',{viewBox:'0 0 1200 900',preserveAspectRatio:'none',overflow:'hidden',xmlns:NS});const o=L.svgOverlay(s,bounds,{pane:name,interactive:false});o.addTo(map);return {s,o}}
 const base=svgLayer('ground',250),relief=svgLayer('relief',275),wood=svgLayer('wood',270),hydro=svgLayer('hydro',280),road=svgLayer('roads',290),sites=svgLayer('sites',300),major=svgLayer('major',310),minor=svgLayer('minor',320);
-const A=D.anomaly,C=A.center;const fmt=x=>Math.round(x*10)/10;
+const V=window.MEDOLESE_VEGETATION,C=[V.anomaly.x,V.anomaly.y];const fmt=x=>Math.round(x*10)/10;
 function hash(x,y,k=0){let a=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(k|0,1442695041)+D.forestSeed)|0;a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967296}
 function smooth(pts,close=false){if(!pts.length)return '';let s='M'+pts[0].map(fmt).join(' ');for(let i=0;i<pts.length-1;i++){let p=pts[Math.max(0,i-1)],a=pts[i],b=pts[i+1],q=pts[Math.min(pts.length-1,i+2)];s+=' C'+[a[0]+(b[0]-p[0])/6,a[1]+(b[1]-p[1])/6,b[0]-(q[0]-a[0])/6,b[1]-(q[1]-a[1])/6,b[0],b[1]].map(fmt).join(' ')}return s+(close?'Z':'')}
 function path(parent,d,attrs={}){return E('path',{d,...attrs},parent)}
@@ -25,25 +25,34 @@ function ellipse(parent,x,y,rx,ry,attrs={}){return E('ellipse',{cx:x,cy:y,rx,ry,
 function circle(parent,x,y,r,attrs={}){return E('circle',{cx:x,cy:y,r,...attrs},parent)}
 function segDist(x,y,a,b){let dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
 const segs=(lines)=>lines.flatMap((p,i)=>p.slice(1).map((b,j)=>({a:p[j],b,i})));
-const rv=segs(D.rivers),rd=segs(D.roads),rg=segs(D.ridges);
-function closeSeg(x,y,ss,limit){for(const {a,b,i} of ss){let r=typeof limit==='function'?limit(i):limit;if(x<Math.min(a[0],b[0])-r||x>Math.max(a[0],b[0])+r||y<Math.min(a[1],b[1])-r||y>Math.max(a[1],b[1])+r)continue;if(segDist(x,y,a,b)<r)return true}return false}
+/* Forest geometry uses the canonical water, relief and road data, not provisional lines. */
+const VH=window.MEDOLESE_HYDRO, VR=window.MEDOLESE_ROADS, VK=window.MEDOLESE_RELIEF;
+const vs=1200/VH.sourceSize[0], toMap=p=>p.map(([x,y])=>[x*vs,y*vs]);
+const vWater=VH.water.map(r=>r.map(toMap)), vSwamps=VH.swamps.map(r=>r.map(toMap));
+const vRoad=VR.paths.filter(r=>!r.bg&&r.id!==77).flatMap(r=>r.points.slice(1).map((b,j)=>({a:r.points[j],b,w:r.radius*75/512+4.5})));
+const vStream=VH.streams.flatMap(r=>{let p=toMap(r.points);return p.slice(1).map((b,j)=>({a:p[j],b,w:r.radius*vs/4+3.5}))});
+const vMount=VK.rows.filter(r=>r[1]<=6632201).map(r=>[r[2]*75/512,r[3]*75/512]);
+const vpoly=(x,y,p)=>insideRing([x,y],p);
+const varea=(x,y,rings)=>vpoly(x,y,rings[0])&&!rings.slice(1).some(r=>vpoly(x,y,r));
+function vdistance(x,y,p,closed=true){let d=Infinity;for(let i=1;i<p.length;i++)d=Math.min(d,segDist(x,y,p[i-1],p[i]));if(closed)d=Math.min(d,segDist(x,y,p[p.length-1],p[0]));return d}
+function nearLines(x,y,ss){for(const {a,b,w} of ss){if(x<Math.min(a[0],b[0])-w||x>Math.max(a[0],b[0])+w||y<Math.min(a[1],b[1])-w||y>Math.max(a[1],b[1])+w)continue;if(segDist(x,y,a,b)<w)return true}return false}
 function inEllipse(x,y,arr,margin=0){return arr.some(([a,b,rx,ry])=>((x-a)/(rx+margin))**2+((y-b)/(ry+margin))**2<1)}
-function step(x,y){const {center,rx,ry}=D.steppe;return Math.exp(-(((x-center[0])/rx)**2+((y-center[1])/ry)**2)*1.3)}
-function anomalyR(x,y){return Math.hypot(x-C[0],y-C[1])}
-function ringRadius(r,t){return r*(1+.013*Math.sin(5*t+r*.06)+.008*Math.cos(9*t-r*.025))}
-function ringPath(r){let pts=[];for(let i=0;i<=100;i++){let t=i*Math.PI*2/100,z=ringRadius(r,t);pts.push([C[0]+z*Math.cos(t),C[1]+z*Math.sin(t)])}return smooth(pts,true)}
+const clamp=(v)=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+function westSteppe(x,y){return ease((190-x)/100)*ease((y-335)/100)}
+function southSteppe(x,y){return ease((y-750)/105)*ease((x-420)/140)}
+function borStrength(x,y){if(!vpoly(x,y,V.bor)||vpoly(x,y,V.dark))return 0;return ease(vdistance(x,y,V.southTransition,false)/68)}
+function vegetationClear(x,y){return vWater.some(r=>varea(x,y,r))||vSwamps.some(r=>varea(x,y,r))||nearLines(x,y,vRoad)||nearLines(x,y,vStream)||inEllipse(x,y,D.clearings,0)}
+function darkAt(x,y){return vpoly(x,y,V.dark)}
 const defs=E('defs',{},base.s);
 function radial(id,stops){let g=E('radialGradient',{id},defs);stops.forEach(([offset,color,opacity])=>E('stop',{offset,'stop-color':color,'stop-opacity':opacity},g))}
-radial('steppeWash',[['0%','#e1cf9b',1],['55%','#dfd1a1',.84],['100%','#dfd1a1',0]]);
 radial('reliefWash',[['0%','#8f9b70',.30],['100%','#8f9b70',0]]);
 radial('gladeWash',[['0%','#e9d8a5',.95],['65%','#dfd5a5',.7],['100%','#dfd5a5',0]]);
 E('rect',{width:W,height:H,fill:'#c6cba3'},base.s);
 for(let y=10;y<H;y+=35)for(let x=10;x<W;x+=35){let v=hash(x,y,18);if(v>.24)ellipse(base.s,x+(hash(x,y,2)-.5)*35,y+(hash(x,y,3)-.5)*35,27+v*41,18+v*28,{fill:'url(#reliefWash)'})}
-ellipse(base.s,D.steppe.center[0],D.steppe.center[1],D.steppe.rx*1.35,D.steppe.ry*1.35,{fill:'url(#steppeWash)'});
 for(const [x,y,a,b] of D.clearings)ellipse(base.s,x,y,a*1.65,b*1.6,{fill:'url(#gladeWash)'});
 /* Swamps now rendered in the hydrology layer from source contours. */
-/* Relief: exact stamp positions from Inkarnate; custom vector symbols, not physical elevations.
-   The old D.ridges remain in the forest density logic until stage 5; no old ridge is drawn. */
+/* Relief: exact stamp positions from Inkarnate; custom vector symbols, not physical elevations. */
 const R=window.MEDOLESE_RELIEF, unit=75/512;
 const mountainIDs=[6626833,6626861,6626862,6626863,6626864,6626865,6626866,6626867,6632201];
 function drawRelief(row){
@@ -93,28 +102,65 @@ treeSymbol('jam','broad','#ae9652','#7c6937','#504b2e');
 treeSymbol('jam2','broad','#c0a56a','#8e753d','#625434');
 treeSymbol('red','broad','#b56b43','#874b39','#744936');
 treeSymbol('dead','pine','#9f785c','#775643','#795743');
-function tree(x,y,id,size){E('use',{href:'#'+id,transform:'translate('+fmt(x)+' '+fmt(y)+') scale('+fmt(size)+')'},wood.s)}
-/* Large forest, with a continuous thinning into the southern steppe. */
-for(let gy=0;gy<Math.ceil(H/8.5);gy++)for(let gx=0;gx<Math.ceil(W/8.5);gx++){
-let x=gx*8.5+hash(gx,gy,1)*8.5,y=gy*8.5+hash(gx,gy,2)*8.5;if(x>W||y>H)continue;
-if(anomalyR(x,y)<A.radius+4)continue;
-let b=step(x,y),bor=x>480&&y>430&&x<1010&&y<775? .10:0;
-let noise=.10*Math.sin(x*.038+y*.018)+.09*Math.cos(y*.031-x*.012);
-let density=.64+bor+noise-.65*b;if(closeSeg(x,y,rg,42))density=Math.max(density,.76);
-if(hash(gx,gy,3)>Math.max(.035,Math.min(.90,density)))continue;
-if(inEllipse(x,y,D.lakes,2)||inEllipse(x,y,D.clearings,0)||inEllipse(x,y,D.swamps,-3)||closeSeg(x,y,rv,i=>i===0?13:i===1?10:4.8)||closeSeg(x,y,rd,i=>i<3?5:3.3))continue;
-let t=hash(gx,gy,4),id=t<.29?'pine':t<.53?'pine2':t<.85?'broad':'broad2';
-tree(x,y,id,.52+hash(gx,gy,5)*.49);
+/* Stable seeded woodland: actual source outlines, approved bor and gradual steppe. */
+treeSymbol('borpine','pine','#3f6b42','#2d5135','#2e4c35');
+treeSymbol('borpine2','pine','#587f4c','#375d3c','#38583c');
+treeSymbol('jam','broad','#b8a063','#806738','#51452c');
+function tree(parent,x,y,id,size,kind){
+ E('use',{href:'#'+id,transform:'translate('+fmt(x)+' '+fmt(y)+') scale('+fmt(size)+')','data-tree':kind,'data-x':fmt(x),'data-y':fmt(y)},parent)
 }
-/* Anomalous forest: circular outline, eight dense tree rings, sparse red center. */
-path(wood.s,ringPath(A.radius),{fill:'#3c5241',stroke:'#36493b','stroke-width':1.8});
-for(let r of A.rings){path(wood.s,ringPath(r),{fill:'none',stroke:'#62704c','stroke-width':10,opacity:.74})}
-for(let k=0;k<A.rings.length;k++){let r=A.rings[k],n=Math.round(2*Math.PI*r/5.5);for(let i=0;i<n;i++){let t=2*Math.PI*(i+hash(i,k,101)*.64)/n,z=ringRadius(r,t)+(hash(i,k,102)-.5)*8;let x=C[0]+z*Math.cos(t),y=C[1]+z*Math.sin(t);if(inEllipse(x,y,D.lakes,1)||inEllipse(x,y,D.swamps,0))continue;tree(x,y,hash(i,k,103)<.4?'jam2':'jam',.63+hash(i,k,104)*.52)}}
-for(let gy=-19;gy<=19;gy++)for(let gx=-19;gx<=19;gx++){let x=C[0]+gx*10+hash(gx,gy,125)*9,y=C[1]+gy*10+hash(gx,gy,126)*9,r=anomalyR(x,y);if(r<A.redRadius+1||r>A.radius-2||inEllipse(x,y,D.lakes,2)||inEllipse(x,y,D.swamps,0))continue;if(A.rings.some(v=>Math.abs(v-r)<4))continue;if(hash(gx,gy,127)<.36)tree(x,y,'jam',.50+hash(gx,gy,128)*.31)}
-path(wood.s,ringPath(A.redRadius),{fill:'#a88b65',stroke:'#93654c','stroke-width':1.3});
-for(let gy=-6;gy<=6;gy++)for(let gx=-6;gx<=6;gx++){let x=C[0]+gx*5+hash(gx,gy,129)*4,y=C[1]+gy*5+hash(gx,gy,130)*4,r=anomalyR(x,y);if(r<A.coreRadius+3||r>A.redRadius-2)continue;if(hash(gx,gy,131)<.76)tree(x,y,hash(gx,gy,132)<.65?'red':'dead',.45+hash(gx,gy,133)*.43)}
-circle(wood.s,C[0],C[1],A.coreRadius,{fill:'#625d4c',stroke:'#d6c9a7','stroke-width':1.5});
-circle(wood.s,C[0],C[1],2.7,{fill:'#302e28',stroke:'#ded1b1','stroke-width':1});
+function vpath(r){return polyD([r])}
+function vMask(id,exclude){
+ const m=E('mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H},wd);
+ E('rect',{width:W,height:H,fill:'white'},m);
+ for(const rings of [...vWater,...vSwamps,...exclude])path(m,polyD(rings),{fill:'black','fill-rule':'evenodd'});
+ return 'url(#'+id+')'
+}
+function vClip(id,ring){const c=E('clipPath',{id,clipPathUnits:'userSpaceOnUse'},wd);path(c,vpath(ring),{});return 'url(#'+id+')'}
+const ordinary=E('g',{'data-zone':'ordinary',mask:vMask('forest-normal-mask',[[V.dark]])},wood.s);
+const jamland=E('g',{'data-zone':'jam',mask:vMask('forest-jam-mask',[[V.red]]),'clip-path':vClip('forest-dark-clip',V.dark)},wood.s);
+const redland=E('g',{'data-zone':'red',mask:vMask('forest-red-mask',[]),'clip-path':vClip('forest-red-clip',V.red)},wood.s);
+// Steppe wash, confined to ordinary land. Blended edges are cartographic, not new borders.
+function vGrad(id,attrs,stops){const g=E('linearGradient',{id,...attrs},wd);for(const [offset,color,opacity] of stops)E('stop',{offset,'stop-color':color,'stop-opacity':opacity},g)}
+vGrad('forest-west-wash',{x1:'0%',y1:'0%',x2:'100%',y2:'0%'},[['0%','#ddca8d',.94],['46%','#ddca8d',.86],['100%','#ddca8d',0]]);
+vGrad('forest-west-top',{x1:'0%',y1:'0%',x2:'0%',y2:'100%'},[['0%','white',0],['24%','white',1],['100%','white',1]]);
+const westMask=E('mask',{id:'forest-west-top-mask',maskUnits:'userSpaceOnUse',x:0,y:335,width:205,height:565},wd);
+E('rect',{x:0,y:335,width:205,height:565,fill:'url(#forest-west-top)'},westMask);
+E('rect',{x:0,y:335,width:205,height:565,fill:'url(#forest-west-wash)',mask:'url(#forest-west-top-mask)'},ordinary);
+vGrad('forest-south-wash',{x1:'0%',y1:'0%',x2:'0%',y2:'100%'},[['0%','#dccb94',0],['50%','#dccb94',.72],['100%','#dccb94',.96]]);
+E('rect',{x:420,y:750,width:780,height:150,fill:'url(#forest-south-wash)'},ordinary);
+vGrad('forest-bor-wash',{gradientUnits:'userSpaceOnUse',x1:0,y1:700,x2:0,y2:822},[['0%','#758b54',.65],['55%','#758b54',.47],['100%','#758b54',0]]);
+path(ordinary,vpath(V.bor),{fill:'url(#forest-bor-wash)','data-boundary':'approved-bor'});
+// Ordinary trees: dense in forests and hills, sparse in steppe; no artificial ring layout.
+for(let gy=0;gy<Math.ceil(H/12);gy++)for(let gx=0;gx<Math.ceil(W/12);gx++){
+ const x=gx*12+hash(gx,gy,201)*12,y=gy*12+hash(gx,gy,202)*12;
+ if(x>W||y>H||darkAt(x,y)||vegetationClear(x,y))continue;
+ const b=borStrength(x,y), west=westSteppe(x,y), south=southSteppe(x,y);
+ const openness=Math.max(west,south*(1-b));
+ const noise=.09*Math.sin(x*.042+y*.019)+.09*Math.cos(y*.036-x*.014);
+ let density=(.60+.24*b+noise)*(1-.96*openness);
+ if(openness<.5&&vMount.some(([a,b])=>(x-a)**2+(y-b)**2<32**2))density=Math.max(density,.76);
+ if(hash(gx,gy,203)>Math.min(.94,Math.max(.02,density)))continue;
+ const t=hash(gx,gy,204);
+ const id=b>.15?(t<.62?'borpine':t<.85?'borpine2':'broad'):(t<.33?'pine':t<.55?'pine2':t<.85?'broad':'broad2');
+ tree(ordinary,x,y,id,.62+hash(gx,gy,205)*.5,b>.15?'bor':'ordinary')
+}
+// The original dark forest silhouette is retained, but all tree rings are removed.
+path(jamland,vpath(V.dark),{fill:'#34494b',stroke:'#293c3d','stroke-width':1.2,'data-boundary':'source-dark'});
+for(let gy=0;gy<Math.ceil(H/7);gy++)for(let gx=0;gx<Math.ceil(W/7);gx++){
+ const x=gx*7+hash(gx,gy,211)*7,y=gy*7+hash(gx,gy,212)*7;
+ if(!darkAt(x,y)||vpoly(x,y,V.red)||vegetationClear(x,y)||Math.hypot(x-240.82,y-494.09)<12)continue;
+ if(hash(gx,gy,213)>.74)continue;
+ tree(jamland,x,y,hash(gx,gy,214)<.45?'jam2':'jam',.65+hash(gx,gy,215)*.46,'jam')
+}
+// Red forest: a small distinct, source-derived region, only special trees.
+path(redland,vpath(V.red),{fill:'#a77b54',stroke:'#6f4935','stroke-width':1.2,'data-boundary':'source-red'});
+for(let gy=0;gy<Math.ceil(H/5.5);gy++)for(let gx=0;gx<Math.ceil(W/5.5);gx++){
+ const x=gx*5.5+hash(gx,gy,221)*5.5,y=gy*5.5+hash(gx,gy,222)*5.5;
+ if(!vpoly(x,y,V.red)||vegetationClear(x,y)||Math.hypot(x-C[0],y-C[1])<10||Math.hypot(x-V.cave.x,y-V.cave.y)<8)continue;
+ if(hash(gx,gy,223)>.78)continue;
+ tree(redland,x,y,hash(gx,gy,224)<.55?'red':'dead',.45+hash(gx,gy,225)*.42,'red')
+}
 /* Hydrology: original water-mask polygons and final foreground brush paths, in source pixels. */
 const HY=window.MEDOLESE_HYDRO, hs=1200/HY.sourceSize[0], hg=E('g',{transform:'scale('+hs+')'},hydro.s);
 function polyD(rings){return rings.map(p=>'M'+p.map(v=>v.join(' ')).join('L')+'Z').join(' ')}
@@ -217,25 +263,39 @@ else if(kind==='grave'){path(g,'M0 -5V4M-3 -2H3',{fill:'none',stroke:'#51473a','
 else if(kind==='apiary'){E('rect',{x:-3.3,y:-3.3,width:6.6,height:6.6,fill:'#b49452',stroke:'#6a512e','stroke-width':1},g);path(g,'M-3 -1H3M-3 1H3',{stroke:'#73532d','stroke-width':.6});}
 else if(kind==='bridge'){path(g,'M-5 -3L5 3M-5 -1L4 5M-4 -4L-5 -1M5 3L4 5',{fill:'none',stroke:'#604f3a','stroke-width':1.2});}
 else{circle(g,0,0,2.4,{fill:'#716148',stroke:'#e8dcb9','stroke-width':.7})}}
+const ag=E('g',{'data-source-id':V.anomaly.id,'data-anomaly':'51',transform:'translate('+C[0]+' '+C[1]+')'},sites.s);
+circle(ag,0,0,8,{fill:'#d7c8a9',stroke:'#342d27','stroke-width':1.7});
+circle(ag,0,0,4.7,{fill:'#38342d',stroke:'#f1e0b7','stroke-width':1.1});
+const cg=E('g',{'data-source-id':V.cave.id,'data-anomaly':'cave',transform:'translate('+V.cave.x+' '+V.cave.y+')'},sites.s);
+path(cg,'M-7 4Q-6 -6 -1 -7Q5 -7 7 4Z',{fill:'#7a6a55',stroke:'#e8d7ac','stroke-width':1});
+path(cg,'M-3.5 4Q0 -5 3.5 4Z',{fill:'#292923',stroke:'#3c332a','stroke-width':.5});
 const labels=[],seen=new Set();for(let line of D.labels.split('\n')){let ix=line.indexOf('|');if(ix<0)continue;let p=line.slice(0,ix).split(',').map(Number),name=line.slice(ix+1).replace(/\s+/g,' ').trim();if(!name||!p.every(Number.isFinite))continue;let key=Math.round(p[0]/3)+':'+Math.round(p[1]/3)+':'+name;if(seen.has(key))continue;seen.add(key);labels.push({p,name})}
 for(const e of labels){const q=RD.directions.find(q=>e.name.replace(/[←→↓↑]/g,'').trim()===q.text);if(q)e.p=[q.x,q.y]}
+const centralSeen=new Set();
+for(let i=labels.length-1;i>=0;i--){
+ const e=labels[i];if(!['51','Рыжий лес','Вампирская пещера'].includes(e.name))continue;
+ if(centralSeen.has(e.name)){labels.splice(i,1);continue}centralSeen.add(e.name);
+ if(e.name==='51')e.p=[C[0],C[1]];
+ if(e.name==='Рыжий лес')e.p=[C[0],C[1]-22];
+ if(e.name==='Вампирская пещера')e.p=[V.cave.x,V.cave.y];
+}
 const names=document.getElementById('names');
 for(const {p,name} of labels){
-let [x,y]=p,city=/^г\. |крепость/.test(name),region=/^(Тёмный-тёмный лес|Медолесский бор|Неральские горы)$/.test(name),water=/^(р\.|оз\.|руч\.)/.test(name),arrow=/^[←→↓↑]$/.test(name),route=/^(На |← На|↑ На)|тракт/.test(name),dark=anomalyR(x,y)<A.radius-5;
+let [x,y]=p,city=/^г\. |крепость/.test(name),region=/^(Тёмный-тёмный лес|Медолесский бор|Неральские горы)$/.test(name),water=/^(р\.|оз\.|руч\.)/.test(name),arrow=/^[←→↓↑]$/.test(name),route=/^(На |← На|↑ На)|тракт/.test(name),dark=darkAt(x,y);
 if(arrow)continue; // water arrows now belong to hydrology
 if(RD.directions.some(q=>name.replace(/[←→↓↑]/g,'').trim()===q.text))continue; // directions in road layer
 let main=city||region||route||/^р\./.test(name)||name==='51'||name==='Рыжий лес';
 let cls='maptext '+(city?'citytext':region?'regiontext':route?'routesign':water?'watertext minorlabel':arrow?'direction':'minorlabel')+(dark&&!water&&!arrow?' darktext':'');
-let tx=x,ty=y;if(name==='51'){tx=C[0];ty=C[1]+18;}if(name==='Рыжий лес'){tx=C[0];ty=C[1]-22;}
+let tx=x,ty=y;if(name==='51'){tx=C[0];ty=C[1]+16;}if(name==='Рыжий лес'){tx=C[0];ty=C[1]-22;}if(name==='Вампирская пещера'){tx=V.cave.x+35;ty=V.cave.y+13;}
 if(name==='Неральские горы'){tx=1180;ty=300;}
 let t=E('text',{x:tx,y:ty,class:cls,'dominant-baseline':'middle',...(name==='Неральские горы'?{transform:'rotate(90 1180 300)'}:{})},main?major.s:minor.s);
 t.textContent=name;
 if(!arrow&&!route&&!city&&!water&&!region&&name!=='51'&&name!=='Рыжий лес'){
 let kind=/пасека/i.test(name)?'apiary':/рудни[кг]/i.test(name)?'mine':/пещ|норы/i.test(name)?'cave':/руины|некрополь|дольмен/i.test(name)?'ruins':/кладбище/i.test(name)?'grave':/мост/i.test(name)?'bridge':null;
-if(kind&&kind!=='bridge')feature(x,y-10,kind);}
+if(kind&&kind!=='bridge'&&name!=='Вампирская пещера')feature(x,y-10,kind);}
 if(!arrow){let o=document.createElement('option');o.value=name;names.appendChild(o)}
 }
-const legend=L.control({position:'bottomright'});legend.onAdd=()=>{let div=L.DomUtil.create('div','legend');div.innerHTML='<b>Условные обозначения</b><br><span class="symbol" style="background:#74905b"></span>Лес<br><span class="symbol" style="background:#dacc9c"></span>Лесостепь<br><span class="symbol" style="background:#3c5241"></span>Тёмный-тёмный лес<br><span class="symbol" style="background:#a88b65"></span>Рыжий лес<br><span class="symbol" style="background:#77a7bc"></span>Реки и озёра<br><span class="symbol" style="background:#716048"></span>Болота<br>━ Тракт / большая дорога<br>─ Местная дорога<br>· Тропа<br>┄ Старая дорога';return div};legend.addTo(map);
+const legend=L.control({position:'bottomright'});legend.onAdd=()=>{let div=L.DomUtil.create('div','legend');div.innerHTML='<b>Условные обозначения</b><br><span class="symbol" style="background:#74905b"></span>Обычный лес<br><span class="symbol" style="background:#758b54"></span>Медолесский бор<br><span class="symbol" style="background:#dacc9c"></span>Степь / лесостепь<br><span class="symbol" style="background:#34494b"></span>Тёмный-тёмный лес<br><span class="symbol" style="background:#a77b54"></span>Рыжий лес<br><span class="symbol" style="background:#77a7bc"></span>Реки и озёра<br><span class="symbol" style="background:#716048"></span>Болота<br>━ Тракт / большая дорога<br>─ Местная дорога<br>· Тропа<br>┄ Старая дорога';return div};legend.addTo(map);
 L.control.layers(null,{'Рельеф':relief.o,'Леса и растительность':wood.o,'Реки, озёра и болота':hydro.o,'Дороги':road.o,'Населённые пункты и объекты':sites.o,'Основные названия':major.o,'Мелкие названия':minor.o},{collapsed:true}).addTo(map);
 document.getElementById('fit').onclick=()=>map.fitBounds(bounds,{padding:[10,10]});
 document.getElementById('find').onclick=()=>{let q=document.getElementById('query').value.toLowerCase().trim();if(!q)return;let e=labels.find(o=>o.name.toLowerCase()===q)||labels.find(o=>o.name.toLowerCase().includes(q));if(e){if(!map.hasLayer(minor.o))minor.o.addTo(map);map.setView(pos(e.p),1.25);L.popup().setLatLng(pos(e.p)).setContent(document.createTextNode(e.name)).openOn(map)}};
